@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKPool Dashboard</title>
+
+<style>
+body { font-family: Arial; background:#0f172a; color:white; padding:20px; }
+.container { display:flex; gap:20px; flex-wrap:wrap; }
+.card { background:#1e293b; padding:20px; border-radius:12px; min-width:250px; }
+.value { font-weight:bold; font-size:1.3em; }
+.small { color:#94a3b8; }
+</style>
+</head>
+
+<body>
+
+<h1>📊 CKPool Dashboard</h1>
+
+<div class="container">
+<div class="card">
+<h2>Hashrate</h2>
+<p>1m: <span id="h1m"></span></p>
+<p>5m: <span id="h5m"></span></p>
+<p>1h: <span id="h1h"></span></p>
+<p>1d: <span id="h1d"></span></p>
+<p>7d: <span id="h7d"></span></p>
+</div>
+
+<div class="card">
+<h2>Výkon</h2>
+<p>Workers: <span id="workers"></span></p>
+<p>Shares: <span id="shares"></span></p>
+</div>
+
+<div class="card">
+<h2>Čas</h2>
+<p id="lastshare"></p>
+<p class="small" id="ago"></p>
+</div>
+</div>
+
+<script>
+const url = "https://api.allorigins.win/raw?url=" +
+encodeURIComponent("https://solo.ckpool.org/users/BC1QN2F0GWH2MCEEN9ZGVP7WARW2Y2XYTC48NJCDJ2");
+
+function timeAgo(ts){
+  const diff = Math.floor(Date.now()/1000 - ts);
+  const m = Math.floor(diff/60);
+  const h = Math.floor(diff/3600);
+  if(h>0) return h+" h dozadu";
+  if(m>0) return m+" min dozadu";
+  return diff+" s dozadu";
+}
+
+async function load(){
+  const res = await fetch(url);
+  const d = await res.json();
+
+  h1m.textContent = d.hashrate1m;
+  h5m.textContent = d.hashrate5m;
+  h1h.textContent = d.hashrate1hr;
+  h1d.textContent = d.hashrate1d;
+  h7d.textContent = d.hashrate7d;
+
+  workers.textContent = d.workers;
+  shares.textContent = d.shares.toLocaleString();
+
+  lastshare.textContent = new Date(d.lastshare*1000).toLocaleString();
+  ago.textContent = timeAgo(d.lastshare);
+}
+
+load();
+setInterval(load, 30000);
+</script>
+
+</body>
+</html>
